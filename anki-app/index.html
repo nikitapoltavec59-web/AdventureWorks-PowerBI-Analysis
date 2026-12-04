@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Карточки">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<title>Карточки</title>
+</head>
+<body>
+
+<section id="home" class="screen active">
+  <header class="bar">
+    <h1>Колоды</h1>
+    <button id="btnSettings" class="icon-btn" aria-label="Настройки">
+      <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L4.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.9c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5L19.4 13zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+    </button>
+  </header>
+  <div id="installHint" class="hint-box" style="display:none">
+    Чтобы приложение работало офлайн и не теряло данные: нажмите <b>«Поделиться»</b> → <b>«На экран „Домой“»</b> и открывайте его с иконки.
+  </div>
+  <div id="todayStats" class="today"></div>
+  <div id="legend" class="legend"><span class="c-new">новые</span><span class="c-learn">изучаются</span><span class="c-rev">повторить</span></div>
+  <ul id="deckList" class="deck-list"></ul>
+  <div id="empty" class="empty">
+    <div class="empty-icon">🗂️</div>
+    <p><b>Пока нет колод</b></p>
+    <p>Импортируйте колоду Anki (<b>.apkg</b>) или текстовый файл (<b>.txt / .csv</b>, по строке на карточку: <code>вопрос&lt;TAB&gt;ответ</code> или <code>вопрос;ответ</code>).</p>
+    <p class="muted">Файл можно взять из «Файлов», iCloud Drive, Telegram, почты и т.д.</p>
+  </div>
+  <div class="bottom-bar">
+    <label class="primary-btn">
+      <input type="file" id="fileInput" hidden>
+      + Импортировать колоду
+    </label>
+  </div>
+</section>
+
+<section id="study" class="screen">
+  <header class="bar study-bar">
+    <button id="btnBack" class="text-btn">‹ Колоды</button>
+    <div class="study-center">
+      <div id="studyTitle" class="study-title"></div>
+      <div id="counts" class="counts"></div>
+    </div>
+    <div class="bar-right">
+      <button id="btnUndo" class="icon-btn" aria-label="Отменить" disabled>
+        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+      </button>
+      <button id="btnMore" class="icon-btn" aria-label="Ещё">
+        <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+  <div id="cardHost" class="card-host"></div>
+  <div id="done" class="done">
+    <div class="empty-icon">🎉</div>
+    <h2>На сегодня всё!</h2>
+    <p>Эта колода пройдена. Возвращайтесь завтра.</p>
+    <div class="done-extra"></div>
+    <button id="btnDoneBack" class="primary-btn">К колодам</button>
+  </div>
+  <footer class="answer-bar">
+    <button id="btnShow" class="show-btn">Показать ответ</button>
+    <div id="ratings" class="ratings">
+      <button data-ease="1" class="r-again"><span class="ivl"></span><span class="lbl">Снова</span></button>
+      <button data-ease="2" class="r-hard"><span class="ivl"></span><span class="lbl">Трудно</span></button>
+      <button data-ease="3" class="r-good"><span class="ivl"></span><span class="lbl">Хорошо</span></button>
+      <button data-ease="4" class="r-easy"><span class="ivl"></span><span class="lbl">Легко</span></button>
+    </div>
+  </footer>
+</section>
+
+<section id="settings" class="screen">
+  <header class="bar">
+    <button id="btnSettingsBack" class="text-btn">‹ Назад</button>
+    <h2 class="bar-title">Настройки</h2>
+    <span style="width:70px"></span>
+  </header>
+  <div class="settings">
+    <h3>Ежедневные лимиты</h3>
+    <div class="group">
+      <label class="row"><span>Новых карточек в день</span><input id="setNew" type="number" inputmode="numeric" min="0"></label>
+      <label class="row"><span>Повторений в день</span><input id="setRev" type="number" inputmode="numeric" min="0"></label>
+    </div>
+    <h3>Интервалы</h3>
+    <div class="group">
+      <label class="row"><span>Шаги изучения (мин)</span><input id="setSteps" type="text" inputmode="text"></label>
+      <label class="row"><span>Шаги переучивания (мин)</span><input id="setRelearn" type="text" inputmode="text"></label>
+      <label class="row"><span>Интервал после изучения (дн)</span><input id="setGrad" type="number" inputmode="numeric" min="1"></label>
+      <label class="row"><span>Интервал «Легко» (дн)</span><input id="setEasy" type="number" inputmode="numeric" min="1"></label>
+    </div>
+    <h3>Показ</h3>
+    <div class="group">
+      <label class="row"><span>Автовоспроизведение звука</span><input id="setAutoplay" type="checkbox" class="switch"></label>
+      <label class="row"><span>Скрыть интервалы на кнопках</span><input id="setHideIvl" type="checkbox" class="switch"></label>
+    </div>
+    <h3>Резервная копия прогресса</h3>
+    <div class="group">
+      <button id="btnExport" class="row link">Сохранить прогресс в файл</button>
+      <label class="row link">Восстановить прогресс из файла<input id="progressInput" type="file" hidden></label>
+    </div>
+    <p class="footnote">Колоды и прогресс хранятся только на этом устройстве. Файл прогресса пригодится при переносе на другое устройство или после очистки данных Safari (колоды тогда нужно импортировать заново).</p>
+    <div class="group">
+      <button id="btnWipe" class="row link danger">Удалить все данные</button>
+    </div>
+    <p id="storageInfo" class="footnote"></p>
+    <p class="footnote">Управление: нажмите на карточку или «Показать ответ», затем оцените. «Снова» — не вспомнил, «Трудно» — с трудом, «Хорошо» — вспомнил, «Легко» — сразу. Кнопка ↶ отменяет последний ответ.</p>
+  </div>
+</section>
+
+<div id="sheet" class="sheet">
+  <div class="sheet-backdrop"></div>
+  <div class="sheet-panel">
+    <div class="sheet-group">
+      <div class="sheet-title"></div>
+      <div class="sheet-actions"></div>
+    </div>
+    <button class="sheet-cancel">Отмена</button>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<div id="progress" class="overlay"><div class="overlay-box"><div class="spinner"></div><div id="progressText">Импорт…</div></div></div>
+
+<script src="lib/fflate.js"></script>
+<script src="importer.js"></script>
+<script src="render.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
