@@ -749,6 +749,11 @@ async function exportProgress() {
   const data = JSON.stringify({ app: 'flashcards', version: 1, exported: new Date().toISOString(), settings: S.settings, cards });
   const blob = new Blob([data], { type: 'application/json' });
   const name = `progress-${new Date().toISOString().slice(0, 10)}.json`;
+  const native = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.share;
+  if (native) { // inside the iOS app: hand the file to the native share sheet
+    native.postMessage({ name, data: btoa(unescape(encodeURIComponent(data))) });
+    return;
+  }
   const file = new File([blob], name, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; }
@@ -824,6 +829,16 @@ function bind() {
   });
 }
 
+// Called by the iOS app when a deck is opened from Files, Telegram, Mail, etc. ("Открыть в Карточки").
+window.importFromNative = async (url, name) => {
+  try {
+    if (S.study) $('#btnBack').onclick();
+    show('home');
+    const blob = await (await fetch(url)).blob();
+    await importFile(new File([blob], name));
+  } catch (e) { alert('Не удалось открыть файл: ' + (e.message || e)); }
+};
+
 async function main() {
   bind();
   try {
@@ -833,9 +848,9 @@ async function main() {
     alert('Не удалось открыть хранилище: ' + e.message);
   }
   renderHome();
-  const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const standalone = window.__NATIVE_APP__ || window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   if (!standalone && /iPhone|iPad|iPod/.test(navigator.userAgent)) $('#installHint').style.display = 'block';
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.__NATIVE_APP__) {
     navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW', e));
   }
 }

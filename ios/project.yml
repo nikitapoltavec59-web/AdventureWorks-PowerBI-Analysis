@@ -1,0 +1,29 @@
+name: Flashcards
+options:
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+targets:
+  Flashcards:
+    type: application
+    platform: iOS
+    sources:
+      - path: Flashcards
+      # the web app (shared with the Safari version) is bundled as a folder resource
+      - path: ../anki-app
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: Flashcards
+        PRODUCT_BUNDLE_IDENTIFIER: com.flashcards.personal.k7q2
+        INFOPLIST_FILE: Flashcards/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
